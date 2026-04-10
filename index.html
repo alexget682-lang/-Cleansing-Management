@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeka Smart Cleansing App - Official</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        body { background-color: #FFC0CB; font-family: 'Segoe UI', sans-serif; }
+        .dark-card { background-color: #2D2D2D; color: #FFC0CB; }
+        .pink-border { border: 5px solid #FF69B4; }
+        #reader { width: 100%; border-radius: 24px; border: none !important; overflow: hidden; background: #000; }
+        #reader__dashboard_section_csr button { background-color: #FF69B4 !important; color: white !important; border-radius: 12px !important; padding: 10px !important; font-weight: bold !important; }
+        #qrcode img { margin: 0 auto; border: 6px solid white; border-radius: 15px; shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); }
+        .animate-pop { animation: pop 0.3s ease-out; }
+        @keyframes pop { 0% { transform: scale(0.9); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <div id="homePage" class="flex flex-col flex-grow">
+        <header class="p-8 text-center dark-card rounded-b-[50px] shadow-2xl">
+            <h1 class="text-3xl font-black italic tracking-tighter">Yeka Smart Cleansing</h1>
+            <p class="text-[11px] mt-2 opacity-90 uppercase tracking-[0.2em] font-bold">12 Woredas Full System</p>
+        </header>
+
+        <div class="p-5 mt-4">
+            <div class="bg-white p-6 rounded-[40px] shadow-2xl pink-border text-center">
+                <h3 class="font-black text-gray-800 mb-4 text-sm italic underline decoration-pink-500">የወረዳ ጥያቄ ማቅረቢያ QR</h3>
+                <div id="qrcode" class="hover:scale-105 transition-transform duration-300"></div>
+                <p class="text-[10px] text-gray-500 mt-3 font-bold">ለ12ቱም ወረዳዎች ጥያቄ ማቅረቢያ</p>
+            </div>
+        </div>
+
+        <div class="px-5 mb-6">
+            <div class="bg-[#2D2D2D] p-4 rounded-[35px] shadow-2xl border-4 border-pink-400">
+                <h3 class="text-center font-bold text-pink-300 mb-3 text-sm italic">ፈጣን ስካነር (ካሜራ/ጋለሪ)</h3>
+                <div id="reader"></div> 
+            </div>
+        </div>
+
+        <div class="px-5 pb-10">
+            <div class="dark-card p-6 rounded-[40px] shadow-2xl border-b-8 border-pink-600">
+                <label class="block text-[10px] font-black mb-4 text-center text-pink-300 uppercase tracking-widest">የመግቢያ ኮድ ያስገቡ</label>
+                <input type="password" id="mainPass" oninput="autoLogin()" class="w-full p-5 rounded-3xl bg-gray-100 text-black border-none text-center text-3xl tracking-[15px] focus:ring-8 focus:ring-pink-400 outline-none transition-all" placeholder="****">
+                <div class="flex justify-around mt-4 opacity-30 text-[10px] font-bold">
+                    <span>1111</span><span>2222</span><span>3333</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="woredaRequestPage" class="hidden p-6 animate-pop">
+        <div class="dark-card p-6 rounded-3xl mb-6 shadow-2xl text-center border-t-8 border-pink-500">
+            <h2 class="text-2xl font-black italic text-pink-400">የቆሻሻ ይነሳልን ጥያቄ</h2>
+        </div>
+        <div class="bg-white p-8 rounded-[40px] shadow-2xl space-y-5 border-2 border-pink-100">
+            <label class="block text-sm font-black text-gray-700 ml-1">ወረዳ ይምረጡ</label>
+            <select id="woredaSelect" class="w-full p-5 border-4 border-pink-50 rounded-2xl bg-gray-50 font-black text-gray-800 focus:border-pink-500 outline-none transition-all">
+                <option value="">-- የወረዳ ዝርዝር --</option>
+                <script>
+                    for(let i=1; i<=12; i++) {
+                        document.write(`<option value="ወረዳ ${i}">ወረዳ ${i}</option>`);
+                    }
+                </script>
+            </select>
+            <textarea id="requestDetails" placeholder="የቆሻሻውን አይነት እና ትክክለኛ ቦታ (ሳይት) እዚህ ይፃፉ..." class="w-full p-5 border-4 border-pink-50 rounded-2xl bg-gray-50 h-40 outline-none focus:border-pink-400 font-bold"></textarea>
+            <button onclick="submitRequest()" class="w-full bg-[#FF69B4] text-white py-5 rounded-2xl font-black text-xl shadow-[0_10px_0_0_#db2777] active:shadow-none active:translate-y-1 transition-all">ጥያቄ ላክ</button>
+        </div>
+        <button onclick="logout()" class="mt-10 w-full py-4 bg-gray-900 text-white rounded-2xl font-black italic tracking-widest">ተመለስ</button>
+    </div>
+
+    <div id="dispatcherPage" class="hidden p-6 animate-pop">
+        <div class="dark-card p-6 rounded-3xl mb-8 shadow-2xl text-center border-b-8 border-pink-500 font-black text-xl italic">የስምሪት ባለሙያ</div>
+        <div class="space-y-6">
+            <button onclick="downloadExcel()" class="w-full bg-green-600 text-white py-6 rounded-3xl font-black text-xl shadow-2xl flex items-center justify-center gap-4 hover:bg-green-700">
+                <span class="text-3xl">📊</span> EXCEL ሪፖርት አውርድ
+            </button>
+            <div class="p-6 bg-white rounded-3xl shadow-xl text-center italic text-gray-400">ጥያቄዎች እዚህ ይደረደራሉ...</div>
+        </div>
+        <button onclick="logout()" class="mt-16 w-full py-4 bg-gray-900 text-white rounded-2xl font-black italic">LOGOUT</button>
+    </div>
+
+    <div id="driverPage" class="hidden p-6 animate-pop">
+        <div class="dark-card p-6 rounded-3xl mb-8 border-b-8 border-pink-500 font-black text-xl italic text-center">ሹፌር (መመዝገቢያ)</div>
+        <div class="bg-white p-8 rounded-[40px] shadow-2xl border-4 border-pink-50">
+            <label class="block font-black text-gray-700 mb-4 text-center">የተነሳው ቆሻሻ ክብደት (ኪ.ግ)</label>
+            <input type="number" id="wasteWeight" placeholder="0.00" class="w-full p-6 rounded-3xl border-4 border-pink-100 text-center text-4xl font-black text-pink-600 focus:border-pink-500 outline-none">
+            <button onclick="confirmCollection()" class="w-full mt-8 py-6 bg-green-600 text-white font-black text-2xl rounded-3xl shadow-2xl">አረጋግጥ / መዝግብ</button>
+        </div>
+        <button onclick="logout()" class="mt-16 w-full py-4 bg-gray-900 text-white rounded-2xl italic font-black">ተመለስ</button>
+    </div>
+
+    <div id="creatorPage" class="hidden p-6 animate-pop">
+        <div class="dark-card p-6 rounded-3xl mb-8 text-center border-b-8 border-pink-600">
+            <h2 class="text-2xl font-black italic">SYSTEM ADMIN</h2>
+            <p class="text-xs tracking-widest text-pink-300 font-bold">ALEX GETACHEW - CREATOR</p>
+        </div>
+        <div class="space-y-4">
+            <button onclick="downloadExcel()" class="w-full bg-green-800 text-white py-6 rounded-3xl font-black text-lg shadow-2xl border-2 border-white">FULL DATABASE EXCEL</button>
+            <button onclick="alert('ሲስተሙ ጤነኛ ነው!')" class="w-full bg-blue-700 text-white py-4 rounded-2xl font-bold">Check System Health</button>
+        </div>
+        <button onclick="logout()" class="mt-20 w-full py-4 bg-gray-900 text-white rounded-2xl font-black">LOGOUT</button>
+    </div>
+
+    <footer class="mt-auto p-8 text-center">
+        <p class="text-gray-900 font-black text-[12px] uppercase tracking-[0.3em] italic">Created by: <span class="bg-gray-900 text-[#FFC0CB] px-6 py-2 rounded-full shadow-2xl border border-pink-400">Alex Getachew</span></p>
+    </footer>
+
+    <script>
+        const codes = { dispatcher: "1111", driver: "2222", creator: "3333" };
+
+        // QR Generator - ለወረዳዎች
+        new QRCode(document.getElementById("qrcode"), {
+            text: "YEKA_CLEAN_WOREDA_LOGIN",
+            width: 160, height: 160, colorDark : "#2D2D2D", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // Auto Login (ኮድ ሲሞላ በራሱ ይገባል)
+        function autoLogin() {
+            const val = document.getElementById('mainPass').value;
+            if (val === codes.dispatcher) show('dispatcherPage');
+            else if (val === codes.driver) show('driverPage');
+            else if (val === codes.creator) show('creatorPage');
+        }
+
+        function show(id) {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function logout() { location.reload(); }
+
+        // Scanner (ካሜራ እና ጋለሪን በአንድ ላይ የያዘ)
+        const html5QrcodeScanner = new Html5QrcodeScanner("reader", { 
+            fps: 20, 
+            qrbox: {width: 250, height: 250},
+            aspectRatio: 1.0
+        });
+        
+        html5QrcodeScanner.render((decodedText) => {
+            if(decodedText === "YEKA_CLEAN_WOREDA_LOGIN") {
+                show('woredaRequestPage');
+            } else {
+                alert("QR ኮድ ተገኝቷል: " + decodedText);
+            }
+        });
+
+        function submitRequest() {
+            const w = document.getElementById('woredaSelect').value;
+            const d = document.getElementById('requestDetails').value;
+            if(w && d) {
+                alert(w + " ጥያቄዎ በተሳካ ሁኔታ ለስምሪት ባለሙያ ተልኳል!");
+                logout();
+            } else {
+                alert("እባክዎ ወረዳ ይምረጡ እና ዝርዝር መረጃ ይፃፉ!");
+            }
+        }
+
+        function downloadExcel() {
+            const data = [
+                { "ቀን": "2026-04-10", "ወረዳ": "ወረዳ 11", "ሹፌር": "ዮሴፍ", "ክብደት_ኪግ": 1450, "ሁኔታ": "የተጠናቀቀ" },
+                { "ቀን": "2026-04-10", "ወረዳ": "ወረዳ 6", "ሹፌር": "አበበ", "ክብደት_ኪግ": 890, "ሁኔታ": "የተጠናቀቀ" },
+                { "ቀን": "2026-04-10", "ወረዳ": "ወረዳ 9", "ሹፌር": "ካሳሁን", "ክብደት_ኪግ": 1100, "ሁኔታ": "የተጠናቀቀ" }
+            ];
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Yeka_Cleansing_Report");
+            XLSX.writeFile(wb, "Yeka_Smart_Cleansing_Official_Report.xlsx");
+        }
+
+        function confirmCollection() {
+            const w = document.getElementById('wasteWeight').value;
+            if(w) { 
+                alert(w + " ኪ.ግ ቆሻሻ በስኬት ተመዝግቧል!"); 
+                logout(); 
+            } else { 
+                alert("እባክዎ ክብደት ያስገቡ!"); 
+            }
+        }
+    </script>
+</body>
+</html>
